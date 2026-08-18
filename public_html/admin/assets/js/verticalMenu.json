@@ -1,0 +1,397 @@
+{
+    "menu": [
+        {
+            "name": "Dashboard",
+            "url": "admin/dashboard",
+            "icon": "menu-icon tf-icons ti ti-smart-home",
+            "slug": "admin.dashboard",
+            "role": "admin,player"
+        },
+        {
+            "menuHeader": "My LPM",
+            "role": "admin"
+        },
+        {
+            "name": "Akreditasi Kampus",
+            "url": "/admin/akreditasi-kampus",
+            "icon": "menu-icon tf-icons ti ti-building-arch",
+            "slug": "admin.akreditasi-kampus.",
+            "role": "admin"
+        },
+        {
+            "name": "Sambutan Ketua",
+            "url": "/admin/sambutan-ketua",
+            "icon": "menu-icon tf-icons ti ti-message-2",
+            "slug": "admin.sambutan-ketua.",
+            "role": "admin"
+        },
+        {
+            "name": "Struktur Organisasi",
+            "url": "/admin/struktur-organisasi",
+            "icon": "menu-icon tf-icons ti ti-sitemap",
+            "slug": "admin.struktur-organisasi.",
+            "role": "admin"
+        },
+        {
+            "name": "Anggota Struktur Org.",
+            "url": "/admin/anggota-struktur-organisasi",
+            "icon": "menu-icon tf-icons ti ti-users",
+            "slug": "admin.anggota-struktur-organisasi.",
+            "role": "admin"
+        },
+        {
+            "name": "Periode LPM",
+            "url": "/admin/periode-lpm",
+            "icon": "menu-icon tf-icons ti ti-calendar-time",
+            "slug": "admin.periode-lpm.",
+            "role": "admin"
+        },
+        {
+            "name": "Skor Akreditasi",
+            "url": "/admin/skor-akreditasi",
+            "icon": "menu-icon tf-icons ti ti-certificate",
+            "slug": "admin.skor-akreditasi.",
+            "role": "admin"
+        },
+        {
+            "menuHeader": "News",
+            "role": "admin"
+        },
+        {
+            "name": "Category",
+            "url": "/admin/category",
+            "icon": "menu-icon tf-icons ti ti-folder",
+            "slug": "admin.category.",
+            "role": "admin"
+        },
+        {
+            "name": "News",
+            "url": "/admin/news",
+            "icon": "menu-icon tf-icons ti ti-files",
+            "slug": "admin.news.",
+            "role": "admin"
+        },
+        {
+            "menuHeader": "Activities",
+            "role": "admin"
+        },
+        {
+            "name": "Tag",
+            "url": "/admin/tag",
+            "icon": "menu-icon tf-icons ti ti-tag",
+            "slug": "admin.tag.",
+            "role": "admin"
+        },
+        {
+            "name": "Activity",
+            "url": "/admin/activity",
+            "icon": "menu-icon tf-icons ti ti-list",
+            "slug": "admin.activity.",
+            "role": "admin"
+        },
+        {
+            "menuHeader": "Accreditation",
+            "role": "admin"
+        },
+        {
+            "name": "Prodi",
+            "url": "/admin/prodi",
+            "icon": "menu-icon tf-icons ti ti-crown",
+            "slug": "admin.prodi.",
+            "role": "admin"
+        },
+        {
+            "name": "Accreditation",
+            "url": "/admin/accreditation",
+            "icon": "menu-icon tf-icons ti ti-circle-check",
+            "slug": "admin.accreditation.",
+            "role": "admin"
+        },
+        {
+            "name": "Certificate",
+            "url": "/admin/sertifikat",
+            "icon": "menu-icon tf-icons ti ti-certificate",
+            "slug": "admin.sertifikat.",
+            "role": "admin"
+        },
+        {
+            "menuHeader": "Dokumen Institusi",
+            "role": "admin"
+        },
+        {
+            "name": "Unit Dokument",
+            "url": "/admin/unit-dokument",
+            "icon": "menu-icon tf-icons ti ti-building",
+            "slug": "admin.unit-dokument.",
+            "role": "admin"
+        },
+        {
+            "name": "Keputusan Rektor",
+            "url": "/admin/document-keputusan-rektor",
+            "icon": "menu-icon tf-icons ti ti-file-description",
+            "slug": "admin.document-keputusan-rektor.",
+            "role": "admin"
+        },
+        {
+            "name": "SK Pendirian Prodi",
+            "url": "/admin/sk-pendirian-prodi",
+            "icon": "menu-icon tf-icons ti ti-file-certificate",
+            "slug": "admin.sk-pendirian-prodi.",
+            "role": "admin"
+        },
+        {
+            "name": "SPMI",
+            "url": "/admin/document-spmi",
+            "icon": "menu-icon tf-icons ti ti-files",
+            "slug": "admin.document-spmi.",
+            "role": "admin"
+        },
+        {
+            "name": "Siklus PPEPP",
+            "url": "/admin/document-siklus-ppepp",
+            "icon": "menu-icon tf-icons ti ti-refresh",
+            "slug": "admin.document-siklus-ppepp.",
+            "role": "admin"
+        },
+        {
+            "name": "Laporan Benchmarking",
+            "url": "/admin/document-laporan-banchmarking",
+            "icon": "menu-icon tf-icons ti ti-report",
+            "slug": "admin.document-laporan-banchmarking.",
+            "role": "admin"
+        },
+        {
+            "name": "Laporan Evaluasi PPEPP",
+            "url": "/admin/document-laporan-evaluasi-ppepp",
+            "icon": "menu-icon tf-icons ti ti-clipboard-check",
+            "slug": "admin.document-laporan-evaluasi-ppepp.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen Statuta",
+            "url": "/admin/document-statuta-uii-dalwa",
+            "icon": "menu-icon tf-icons ti ti-building-bank",
+            "slug": "admin.document-statuta-uii-dalwa.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen Renstra",
+            "url": "/admin/document-renstra-uii-dalwa",
+            "icon": "menu-icon tf-icons ti ti-book",
+            "slug": "admin.document-renstra-uii-dalwa.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen RIP",
+            "url": "/admin/document-rip",
+            "icon": "menu-icon tf-icons ti ti-map-2",
+            "slug": "admin.document-rip.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen Renop",
+            "url": "/admin/document-renop-uii-dalwa",
+            "icon": "menu-icon tf-icons ti ti-notes",
+            "slug": "admin.document-renop-uii-dalwa.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen SOTK",
+            "url": "/admin/document-sotk-uii-dalwa",
+            "icon": "menu-icon tf-icons ti ti-sitemap",
+            "slug": "admin.document-sotk-uii-dalwa.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen Kurikulum Prodi",
+            "url": "/admin/document-kurikulum-prodi",
+            "icon": "menu-icon tf-icons ti ti-school",
+            "slug": "admin.document-kurikulum-prodi.",
+            "role": "admin"
+        },
+        {
+            "name": "SPMI PDDIKTI",
+            "url": "/admin/dokument-implementasi-spmi-pddikti",
+            "icon": "menu-icon tf-icons ti ti-checklist",
+            "slug": "admin.dokument-implementasi-spmi-pddikti.",
+            "role": "admin"
+        },
+        {
+            "name": "Dokumen Pedoman",
+            "url": "/admin/document-pedoman",
+            "icon": "menu-icon tf-icons ti ti-book-2",
+            "slug": "admin.document-pedoman.",
+            "role": "admin"
+        },
+        {
+            "menuHeader": "Kompetensi Dosen",
+            "role": "admin"
+        },
+        {
+            "name": "Data Dosen",
+            "url": "/admin/dosen",
+            "icon": "menu-icon tf-icons ti ti-users",
+            "slug": "admin.dosen.",
+            "role": "admin"
+        },
+        {
+            "name": "Master Kompetensi",
+            "url": "/admin/competency",
+            "icon": "menu-icon tf-icons ti ti-certificate",
+            "slug": "admin.competency.",
+            "role": "admin"
+        },
+        {
+            "name": "Periode Akademik",
+            "url": "/admin/periode-akademik",
+            "icon": "menu-icon tf-icons ti ti-calendar",
+            "slug": "admin.periode-akademik.",
+            "role": "admin"
+        },
+        {
+            "name": "SK Kompetensi",
+            "url": "/admin/sk-kompetensi",
+            "icon": "menu-icon tf-icons ti ti-file-text",
+            "slug": "admin.sk-kompetensi.",
+            "role": "admin"
+        },
+        {
+            "name": "Kompetensi Prodi",
+            "url": "/admin/prodi-competency",
+            "icon": "menu-icon tf-icons ti ti-building",
+            "slug": "admin.prodi-competency.",
+            "role": "admin"
+        },
+        {
+            "name": "Status Kompetensi",
+            "url": "/admin/dosen-competency",
+            "icon": "menu-icon tf-icons ti ti-checkbox",
+            "slug": "admin.dosen-competency.",
+            "role": "admin"
+        },
+        {
+            "menuHeader": "Audit Mutu Internal",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "Dashboard AMI",
+            "url": "/admin/ami",
+            "icon": "menu-icon tf-icons ti ti-chart-bar",
+            "slug": "admin.ami.dashboard",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "Unit Audit",
+            "url": "/admin/ami/unit-audit",
+            "icon": "menu-icon tf-icons ti ti-building-community",
+            "slug": "admin.ami.unit-audit.",
+            "role": "admin,lpm"
+        },
+        {
+            "name": "Periode AMI",
+            "url": "/admin/ami/periode",
+            "icon": "menu-icon tf-icons ti ti-calendar-event",
+            "slug": "admin.ami.periode.",
+            "role": "admin,lpm"
+        },
+        {
+            "name": "SK Auditor",
+            "url": "/admin/ami/sk-auditor",
+            "icon": "menu-icon tf-icons ti ti-file-certificate",
+            "slug": "admin.ami.sk-auditor.",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "Evaluasi Diri",
+            "url": "/admin/ami/evaluasi-diri",
+            "icon": "menu-icon tf-icons ti ti-clipboard-text",
+            "slug": "admin.ami.evaluasi-diri.",
+            "role": "admin,lpm,unit",
+            "amiMode": "auditee"
+        },
+        {
+            "name": "Asesmen Auditor",
+            "url": "/admin/ami/asesmen-auditor",
+            "icon": "menu-icon tf-icons ti ti-checkbox",
+            "slug": "admin.ami.asesmen.",
+            "role": "admin,lpm,unit",
+            "amiMode": "auditor"
+        },
+        {
+            "name": "Evaluasi Diri",
+            "url": "/admin/ami/evaluasi-diri",
+            "icon": "menu-icon tf-icons ti ti-clipboard-text",
+            "slug": "admin.ami.evaluasi-diri.",
+            "role": "unit",
+            "amiMode": "auditor"
+        },
+        {
+            "name": "Asesmen Diri",
+            "url": "/admin/ami/asesmen-auditor",
+            "icon": "menu-icon tf-icons ti ti-eye",
+            "slug": "admin.ami.asesmen.",
+            "role": "unit",
+            "amiMode": "auditee"
+        },
+        {
+            "name": "Target AMI",
+            "url": "/admin/ami/target-ami",
+            "icon": "menu-icon tf-icons ti ti-target",
+            "slug": "admin.ami.target-ami.",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "Indikator",
+            "url": "/admin/ami/indikator",
+            "icon": "menu-icon tf-icons ti ti-list-check",
+            "slug": "admin.ami.indikator.",
+            "role": "admin,lpm"
+        },
+        {
+            "name": "Temuan Audit",
+            "url": "/admin/ami/audit-proses",
+            "icon": "menu-icon tf-icons ti ti-search",
+            "slug": "admin.ami.audit-proses.",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "Hasil Temuan",
+            "url": "/admin/ami/hasil-temuan",
+            "icon": "menu-icon tf-icons ti ti-report-analytics",
+            "slug": "admin.ami.hasil-temuan.",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "Laporan Kinerja",
+            "url": "/admin/ami/laporan-kinerja",
+            "icon": "menu-icon tf-icons ti ti-report",
+            "slug": "admin.ami.laporan-kinerja.",
+            "role": "admin,lpm,unit"
+        },
+        {
+            "name": "RTM",
+            "url": "/admin/ami/rtm",
+            "icon": "menu-icon tf-icons ti ti-gavel",
+            "slug": "admin.ami.rtm.",
+            "role": "admin,lpm"
+        },
+        {
+            "menuHeader": "Administrator",
+            "role": "admin,unit"
+        },
+        {
+            "name": "User",
+            "url": "/admin/user",
+            "icon": "menu-icon tf-icons ti ti-user",
+            "slug": "admin.user.",
+            "role": "admin"
+        },
+        {
+            "name": "Profile",
+            "url": "/admin/profile",
+            "icon": "menu-icon tf-icons ti ti-id-badge",
+            "slug": "admin.profile.",
+            "role": "admin,unit,staff"
+        }
+    ]
+}

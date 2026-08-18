@@ -1,0 +1,151 @@
+{
+    "menu": [
+        {
+            "name": "Dashboard",
+            "url": "admin/dashboard",
+            "icon": "menu-icon tf-icons ti ti-smart-home",
+            "slug": "admin.dashboard",
+            "role": "admin,unit,staff"
+        },
+        {
+            "name": "News",
+            "icon": "menu-icon tf-icons ti ti-news",
+            "slug": ["admin.category.", "admin.news."],
+            "role": "admin,staff",
+            "submenu": [
+                {
+                    "name": "Category",
+                    "url": "/admin/category",
+                    "slug": "admin.category.",
+                    "role": "admin,staff"
+                },
+                {
+                    "name": "News",
+                    "url": "/admin/news",
+                    "slug": "admin.news.",
+                    "role": "admin,staff"
+                }
+            ]
+        },
+        {
+            "name": "Activities",
+            "icon": "menu-icon tf-icons ti ti-activity",
+            "slug": ["admin.tag.", "admin.unit.", "admin.activity."],
+            "role": "admin,staff",
+            "submenu": [
+                {
+                    "name": "Tag",
+                    "url": "/admin/tag",
+                    "slug": "admin.tag.",
+                    "role": "admin,staff"
+                },
+                {
+                    "name": "Unit",
+                    "url": "/admin/unit",
+                    "slug": "admin.unit.",
+                    "role": "admin,staff"
+                },
+                {
+                    "name": "Activity",
+                    "url": "/admin/activity",
+                    "slug": "admin.activity.",
+                    "role": "admin,staff"
+                }
+            ]
+        },
+        {
+            "name": "Accreditation",
+            "icon": "menu-icon tf-icons ti ti-certificate",
+            "slug": [
+                "admin.prodi.",
+                "admin.accreditation.",
+                "admin.sertifikat."
+            ],
+            "role": "admin",
+            "submenu": [
+                {
+                    "name": "Prodi",
+                    "url": "/admin/prodi",
+                    "slug": "admin.prodi.",
+                    "role": "admin"
+                },
+                {
+                    "name": "Accreditation",
+                    "url": "/admin/accreditation",
+                    "slug": "admin.accreditation.",
+                    "role": "admin"
+                },
+                {
+                    "name": "Certificate",
+                    "url": "/admin/sertifikat",
+                    "slug": "admin.sertifikat.",
+                    "role": "admin"
+                }
+            ]
+        },
+        {
+            "name": "AMI",
+            "icon": "menu-icon tf-icons ti ti-clipboard-check",
+            "slug": ["admin.ami."],
+            "role": "admin,lpm,unit",
+            "submenu": [
+                {
+                    "name": "Dashboard",
+                    "url": "/admin/ami",
+                    "slug": "admin.ami.dashboard",
+                    "role": "admin,lpm,unit"
+                },
+                {
+                    "name": "Unit Audit",
+                    "url": "/admin/ami/unit-audit",
+                    "slug": "admin.ami.unit-audit.",
+                    "role": "admin,lpm"
+                },
+                {
+                    "name": "Periode",
+                    "url": "/admin/ami/periode",
+                    "slug": "admin.ami.periode.",
+                    "role": "admin,lpm"
+                },
+                {
+                    "name": "SK Auditor",
+                    "url": "/admin/ami/sk-auditor",
+                    "slug": "admin.ami.sk-auditor.",
+                    "role": "admin,lpm,unit"
+                },
+                {
+                    "name": "Evaluasi Diri",
+                    "url": "/admin/ami/evaluasi-diri",
+                    "slug": "admin.ami.evaluasi-diri.",
+                    "role": "admin,lpm,unit"
+                },
+                {
+                    "name": "Asesmen Auditor",
+                    "url": "/admin/ami/asesmen-auditor",
+                    "slug": "admin.ami.asesmen.",
+                    "role": "admin,lpm,unit"
+                }
+            ]
+        },
+        {
+            "name": "Administrator",
+            "icon": "menu-icon tf-icons ti ti-settings",
+            "slug": ["admin.user.", "admin.profile."],
+            "role": "admin,unit,staff",
+            "submenu": [
+                {
+                    "name": "User",
+                    "url": "/admin/user",
+                    "slug": "admin.user.",
+                    "role": "admin"
+                },
+                {
+                    "name": "Profile",
+                    "url": "/admin/profile",
+                    "slug": "admin.profile.",
+                    "role": "admin,unit,staff"
+                }
+            ]
+        }
+    ]
+}
