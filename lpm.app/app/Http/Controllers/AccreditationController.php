@@ -74,11 +74,17 @@ class AccreditationController extends Controller
         return null;
     }
 
-    /**
-     * Redirect or stream the server document file via short link.
-     */
     public function shortLink($code)
     {
+        // 1. Check if code refers to a folder/category shortlink (e.g. 'f7', 'f-7', 'folder-7')
+        if (preg_match('/^f(?:older)?[-_]?(\d+)$/i', $code, $matches)) {
+            $category = \App\Models\DakungProdiCategory::find($matches[1]);
+            if ($category) {
+                $queryParams = request()->query();
+                return redirect()->route('dakung-prodi.folder', array_merge(['category' => $category->id], $queryParams));
+            }
+        }
+
         $doc = DakungProdiFile::findDocumentByCode($code);
 
         if (!$doc) {

@@ -16,14 +16,22 @@ class GoogleDriveService
 
     public function __construct()
     {
+        $clientId = env('GOOGLE_DRIVE_CLIENT_ID');
+        $clientSecret = env('GOOGLE_DRIVE_CLIENT_SECRET');
+        $refreshToken = env('GOOGLE_DRIVE_REFRESH_TOKEN');
+
+        if (empty($clientId) || empty($refreshToken)) {
+            throw new \RuntimeException('Google Drive credentials are not configured.');
+        }
+
         $client = new Google_Client();
-        $client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
-        $client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));
+        $client->setClientId($clientId);
+        $client->setClientSecret($clientSecret);
         $client->addScope(Google_Service_Drive::DRIVE);
         $client->setAccessType('offline');
 
         // Set refresh token to get new access token
-        $client->refreshToken(env('GOOGLE_DRIVE_REFRESH_TOKEN'));
+        $client->refreshToken($refreshToken);
 
         $this->service = new Google_Service_Drive($client);
         $this->mainFolderId = env('GOOGLE_DRIVE_FOLDER');

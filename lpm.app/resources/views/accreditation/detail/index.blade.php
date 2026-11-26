@@ -293,6 +293,53 @@
             font-weight: 600;
             letter-spacing: 0.5px;
         }
+
+        .folder-path-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .subfolder-group-card {
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .subfolder-header {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .subfolder-header:hover {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        .folder-path-code {
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.825rem;
+            color: #1e293b;
+            background: #ffffff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            word-break: break-all;
+        }
+
+        .text-hover-primary {
+            transition: color 0.2s ease;
+        }
+        .text-hover-primary:hover {
+            color: #4f46e5 !important;
+        }
     </style>
 
     <div class="multicolumn mt-100 section-padding custom-detail-section">
@@ -393,6 +440,13 @@
                                 
                                 <div class="accordion accordion-flush" id="accordionSabto{{ Str::slug($kategoriName) }}">
                                     @foreach ($categories->sortBy('order_index') as $idx => $category)
+                                        @php
+                                            $safeProdi = trim(preg_replace('/[<>:"\/\\\\|?*]/', '_', $accreditation->prodi->nama ?? 'Umum'));
+                                            $safeKategori = trim(preg_replace('/[<>:"\/\\\\|?*]/', '_', $category->kategori ?: 'Lainnya'));
+                                            $safeButir = trim(preg_replace('/[<>:"\/\\\\|?*]/', '_', $category->name ?: 'Butir'));
+                                            $folderRelativePath = "documents/dakung-prodi/{$safeProdi}/{$safeKategori}/{$safeButir}";
+                                            $folderServerPath = "public_html/{$folderRelativePath}";
+                                        @endphp
                                         <div class="accordion-item modern-accordion-item">
                                             <h2 class="accordion-header" id="headingSabto{{ $category->id }}">
                                                 <button class="accordion-button modern-accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSabto{{ $category->id }}" aria-expanded="false" aria-controls="collapseSabto{{ $category->id }}">
@@ -412,87 +466,271 @@
                                     </h2>
                                     <div id="collapseSabto{{ $category->id }}" class="accordion-collapse collapse" aria-labelledby="headingSabto{{ $category->id }}" data-bs-parent="#accordionSabto{{ Str::slug($kategoriName) }}">
                                         <div class="accordion-body p-4 bg-white">
+                                            
+                                            @php
+                                                $folderWebUrl = route('dakung-prodi.folder', $category->id);
+                                                $folderShortUrl = url('/s/f' . $category->id);
+                                            @endphp
+                                            <!-- Folder Link Info Box -->
+                                            <div class="folder-path-box mb-3">
+                                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span class="badge bg-primary-subtle text-primary fw-semibold px-2.5 py-1.5" style="font-size: 0.825rem;">
+                                                        <i class="bi bi-folder2-open me-1"></i> Folder: {{ $category->name }}
+                                                    </span>
+                                                    <span class="text-muted small">
+                                                        ({{ $category->files->count() }} Berkas)
+                                                    </span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                    <a href="{{ $folderWebUrl }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2.5" title="Buka Halaman Khusus Folder Ini">
+                                                        <i class="bi bi-box-arrow-up-right me-1"></i> Buka Folder
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-primary py-1 px-2.5 btn-copy-folder" data-path="{{ $folderShortUrl }}" title="Salin Short Link Folder ({{ $folderShortUrl }})">
+                                                        <i class="bi bi-link-45deg me-1"></i> Salin Short Link Folder
+                                                    </button>
+                                                </div>
+                                            </div>
+
                                             @if($category->description)
                                                 <p class="text-muted small mb-3 d-md-none bg-light p-2 rounded">
                                                     <i class="bi bi-info-circle me-1"></i> {{ $category->description }}
                                                 </p>
                                             @endif
 
-                                            @if($category->files->count())
-                                                <div class="table-responsive table-modern-wrapper">
-                                                    <table class="table table-modern align-middle">
-                                                        <thead>
-                                                            <tr>
-                                                                <th width="5%" class="text-center">No</th>
-                                                                <th>Nama Berkas</th>
-                                                                <th width="11%" class="text-center">Preview</th>
-                                                                <th width="11%" class="text-center">Unduh</th>
-                                                                <th width="20%" class="text-center">Link Dokumen</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @foreach($category->files as $fidx => $file)
-                                                                @php
-                                                                    $ext = strtolower(pathinfo($file->original_name ?? $file->name, PATHINFO_EXTENSION));
-                                                                    $iconClass = 'file-icon-default';
-                                                                    $biIcon = 'bi-file-earmark-text';
-                                                                    if (in_array($ext, ['pdf'])) {
-                                                                        $iconClass = 'file-icon-pdf';
-                                                                        $biIcon = 'bi-file-earmark-pdf';
-                                                                    } elseif (in_array($ext, ['doc', 'docx'])) {
-                                                                        $iconClass = 'file-icon-word';
-                                                                        $biIcon = 'bi-file-earmark-word';
-                                                                    } elseif (in_array($ext, ['xls', 'xlsx', 'csv'])) {
-                                                                        $iconClass = 'file-icon-excel';
-                                                                        $biIcon = 'bi-file-earmark-excel';
-                                                                    }
-                                                                    $serverDocUrl = $file->path ? asset($file->path) : null;
-                                                                    $shortCode = $file->short_code;
-                                                                    $shortLinkUrl = url('/s/' . $shortCode);
-                                                                @endphp
+                                             @if($category->files->count())
+                                                @php
+                                                    $rawFiles = $category->files;
+                                                    
+                                                    // Grouping algorithm for similar files or subfolders
+                                                    $potentialGroups = [];
+                                                    foreach ($rawFiles as $fKey => $fObj) {
+                                                        $fPath = ltrim(str_replace('\\', '/', $fObj->path), '/');
+                                                        $pathParts = explode('/', $fPath);
+                                                        
+                                                        $grpName = null;
+                                                        // 1. Explicit subfolder in path
+                                                        if (count($pathParts) > 6) {
+                                                            $grpName = trim($pathParts[count($pathParts) - 2]);
+                                                        }
+                                                        
+                                                        // 2. Name prefix matching (e.g. "SK Yudisium 2022" -> "SK Yudisium")
+                                                        if (!$grpName) {
+                                                            $baseName = pathinfo($fObj->name, PATHINFO_FILENAME);
+                                                            $cleanName = trim(preg_replace('/[_\-]+/', ' ', $baseName));
+                                                            $prefix = preg_replace('/\s+(?:20\d{2}|19\d{2}|\d+|[IVXLCDM]+|[A-Z]|\(.*\)|\[.*\])\b.*$/i', '', $cleanName);
+                                                            $prefix = trim($prefix);
+                                                            if (strlen($prefix) >= 3 && $prefix !== $cleanName) {
+                                                                $grpName = $prefix;
+                                                            }
+                                                        }
+                                                        
+                                                        if ($grpName) {
+                                                            $potentialGroups[$grpName][] = $fObj;
+                                                        }
+                                                    }
+                                                    
+                                                    // Keep groups that have >= 2 files or explicit subfolder
+                                                    $groupedFiles = [];
+                                                    $assignedIds = [];
+                                                    foreach ($potentialGroups as $gName => $gFileList) {
+                                                        $hasSubfolder = count(explode('/', ltrim(str_replace('\\', '/', $gFileList[0]->path), '/'))) > 6;
+                                                        if (count($gFileList) >= 2 || $hasSubfolder) {
+                                                            $groupedFiles[$gName] = $gFileList;
+                                                            foreach ($gFileList as $gItem) {
+                                                                $assignedIds[$gItem->id] = true;
+                                                            }
+                                                        }
+                                                    }
+                                                    
+                                                    $standaloneFiles = $rawFiles->reject(function($item) use ($assignedIds) {
+                                                        return isset($assignedIds[$item->id]);
+                                                    });
+                                                @endphp
+
+                                                {{-- 1. RENDER GROUPED SUBFOLDERS --}}
+                                                @foreach($groupedFiles as $groupName => $groupFileList)
+                                                    @php
+                                                        $subfolderShortUrl = url('/s/f' . $category->id . '?group=' . urlencode(Str::slug($groupName)));
+                                                        $subfolderWebUrl = route('dakung-prodi.folder', ['category' => $category->id, 'group' => Str::slug($groupName)]);
+                                                        $groupCollapseId = 'subCollapse_' . $category->id . '_' . Str::slug($groupName);
+                                                    @endphp
+                                                    <div class="subfolder-group-card mb-3">
+                                                        <div class="subfolder-header d-flex align-items-center justify-content-between flex-wrap gap-2 p-2.5 bg-light rounded-3 border" data-bs-toggle="collapse" data-bs-target="#{{ $groupCollapseId }}" style="cursor: pointer;">
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <span class="badge bg-warning-subtle text-warning-emphasis p-1.5 rounded-2">
+                                                                    <i class="bi bi-folder-fill fs-6 text-warning"></i>
+                                                                </span>
+                                                                <div>
+                                                                    <strong class="text-dark">{{ $groupName }}</strong>
+                                                                    <span class="badge bg-secondary-subtle text-secondary ms-1.5" style="font-size: 0.725rem;">{{ count($groupFileList) }} Berkas</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex align-items-center gap-1.5 flex-wrap" onclick="event.stopPropagation();">
+                                                                <a href="{{ $subfolderWebUrl }}" target="_blank" class="btn btn-sm btn-outline-primary py-0.5 px-2 text-nowrap" style="font-size: 0.775rem;" title="Buka Halaman Khusus Folder {{ $groupName }}">
+                                                                    <i class="bi bi-box-arrow-up-right me-1"></i> Buka Folder
+                                                                </a>
+                                                                <button type="button" class="btn btn-sm btn-primary py-0.5 px-2 text-nowrap btn-copy-folder" data-path="{{ $subfolderShortUrl }}" style="font-size: 0.775rem;" title="Salin Short Link Folder ({{ $subfolderShortUrl }})">
+                                                                    <i class="bi bi-link-45deg me-1"></i> Short Link Folder
+                                                                </button>
+                                                                <span class="text-muted ms-1"><i class="bi bi-chevron-down"></i></span>
+                                                            </div>
+                                                        </div>
+                                                        <div id="{{ $groupCollapseId }}" class="collapse show mt-2">
+                                                            <div class="table-responsive table-modern-wrapper border-start border-3 border-warning ps-1">
+                                                                <table class="table table-modern align-middle mb-0">
+                                                                    <tbody>
+                                                                        @foreach($groupFileList as $gfidx => $file)
+                                                                            @php
+                                                                                $ext = strtolower(pathinfo($file->original_name ?? $file->name, PATHINFO_EXTENSION));
+                                                                                $iconClass = 'file-icon-default';
+                                                                                $biIcon = 'bi-file-earmark-text';
+                                                                                if (in_array($ext, ['pdf'])) {
+                                                                                    $iconClass = 'file-icon-pdf';
+                                                                                    $biIcon = 'bi-file-earmark-pdf';
+                                                                                } elseif (in_array($ext, ['doc', 'docx'])) {
+                                                                                    $iconClass = 'file-icon-word';
+                                                                                    $biIcon = 'bi-file-earmark-word';
+                                                                                } elseif (in_array($ext, ['xls', 'xlsx', 'csv'])) {
+                                                                                    $iconClass = 'file-icon-excel';
+                                                                                    $biIcon = 'bi-file-earmark-excel';
+                                                                                }
+                                                                                $shortCode = $file->short_code;
+                                                                                $shortLinkUrl = url('/s/' . $shortCode);
+                                                                            @endphp
+                                                                            <tr>
+                                                                                <td width="5%" class="text-center fw-semibold text-muted">{{ $gfidx + 1 }}</td>
+                                                                                <td>
+                                                                                    <div class="d-flex align-items-center">
+                                                                                        <div class="file-type-icon {{ $iconClass }}">
+                                                                                            <i class="bi {{ $biIcon }}"></i>
+                                                                                        </div>
+                                                                                        <div>
+                                                                                            <a href="{{ route('dakung-prodi.preview', $file->id) }}" target="_blank" class="fw-bold text-dark text-decoration-none text-hover-primary" style="font-size: 0.925rem;" title="Klik untuk membuka file">
+                                                                                                {{ $file->name }} <i class="bi bi-box-arrow-up-right ms-1 text-muted" style="font-size: 0.725rem;"></i>
+                                                                                            </a>
+                                                                                            @if($file->original_name && $file->original_name !== $file->name)
+                                                                                                <div class="text-muted extra-small" style="font-size: 0.75rem;">
+                                                                                                    <i class="bi bi-paperclip me-1"></i>{{ $file->original_name }}
+                                                                                                </div>
+                                                                                            @endif
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td width="11%" class="text-center">
+                                                                                    <a href="{{ route('dakung-prodi.preview', $file->id) }}" target="_blank" class="btn-table-action btn-table-preview" title="Buka / Preview File">
+                                                                                        <i class="bi bi-eye-fill"></i> Buka File
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td width="11%" class="text-center">
+                                                                                    <a href="{{ route('dakung-prodi.download', $file->id) }}" class="btn-table-action btn-table-download" title="Download File">
+                                                                                        <i class="bi bi-cloud-arrow-down-fill"></i> Unduh
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td width="20%" class="text-center">
+                                                                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                                                                        <a href="{{ $shortLinkUrl }}" target="_blank" class="shortlink-pill" title="Short Link: {{ $shortLinkUrl }}">
+                                                                                            <i class="bi bi-link-45deg"></i>
+                                                                                            <span>/s/{{ $shortCode }}</span>
+                                                                                        </a>
+                                                                                        <button type="button" class="btn-table-action btn-table-copy btn-copy-link" data-link="{{ $shortLinkUrl }}" title="Salin Short Link">
+                                                                                            <i class="bi bi-clipboard"></i>
+                                                                                        </button>
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        @endforeach
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+
+                                                {{-- 2. RENDER STANDALONE FILES --}}
+                                                @if($standaloneFiles->count())
+                                                    @if(count($groupedFiles) > 0)
+                                                        <div class="d-flex align-items-center gap-2 mt-4 mb-2">
+                                                            <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.775rem;">
+                                                                <i class="bi bi-files me-1"></i> Berkas Lainnya
+                                                            </span>
+                                                        </div>
+                                                    @endif
+                                                    <div class="table-responsive table-modern-wrapper">
+                                                        <table class="table table-modern align-middle">
+                                                            <thead>
                                                                 <tr>
-                                                                    <td class="text-center fw-semibold text-muted">{{ $fidx + 1 }}</td>
-                                                                    <td>
-                                                                        <div class="d-flex align-items-center">
-                                                                            <div class="file-type-icon {{ $iconClass }}">
-                                                                                <i class="bi {{ $biIcon }}"></i>
-                                                                            </div>
-                                                                            <div>
-                                                                                <div class="fw-bold text-dark mb-0" style="font-size: 0.95rem;">{{ $file->name }}</div>
-                                                                                @if($file->original_name && $file->original_name !== $file->name)
-                                                                                    <span class="text-muted extra-small" style="font-size: 0.775rem;">
-                                                                                        <i class="bi bi-paperclip me-1"></i>{{ $file->original_name }}
-                                                                                    </span>
-                                                                                @endif
-                                                                            </div>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <a href="{{ route('dakung-prodi.preview', $file->id) }}" target="_blank" class="btn-table-action btn-table-preview" title="Preview File">
-                                                                            <i class="bi bi-eye-fill"></i> Review
-                                                                        </a>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <a href="{{ route('dakung-prodi.download', $file->id) }}" class="btn-table-action btn-table-download" title="Download File">
-                                                                            <i class="bi bi-cloud-arrow-down-fill"></i> Download
-                                                                        </a>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <div class="d-flex align-items-center justify-content-center gap-1">
-                                                                            <a href="{{ $shortLinkUrl }}" target="_blank" class="shortlink-pill" title="Buka Dokumen (Short Link): {{ $shortLinkUrl }}">
-                                                                                <i class="bi bi-link-45deg"></i>
-                                                                                <span>/s/{{ $shortCode }}</span>
-                                                                            </a>
-                                                                            <button type="button" class="btn-table-action btn-table-copy btn-copy-link" data-link="{{ $shortLinkUrl }}" data-server-link="{{ $serverDocUrl }}" title="Salin Short Link ({{ $shortLinkUrl }})">
-                                                                                <i class="bi bi-clipboard"></i>
-                                                                            </button>
-                                                                        </div>
-                                                                    </td>
+                                                                    <th width="5%" class="text-center">No</th>
+                                                                    <th>Nama Berkas</th>
+                                                                    <th width="11%" class="text-center">Preview</th>
+                                                                    <th width="11%" class="text-center">Unduh</th>
+                                                                    <th width="20%" class="text-center">Link Dokumen</th>
                                                                 </tr>
-                                                            @endforeach
-                                                        </tbody>
-                                                    </table>
-                                                </div>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach($standaloneFiles as $sfidx => $file)
+                                                                    @php
+                                                                        $ext = strtolower(pathinfo($file->original_name ?? $file->name, PATHINFO_EXTENSION));
+                                                                        $iconClass = 'file-icon-default';
+                                                                        $biIcon = 'bi-file-earmark-text';
+                                                                        if (in_array($ext, ['pdf'])) {
+                                                                            $iconClass = 'file-icon-pdf';
+                                                                            $biIcon = 'bi-file-earmark-pdf';
+                                                                        } elseif (in_array($ext, ['doc', 'docx'])) {
+                                                                            $iconClass = 'file-icon-word';
+                                                                            $biIcon = 'bi-file-earmark-word';
+                                                                        } elseif (in_array($ext, ['xls', 'xlsx', 'csv'])) {
+                                                                            $iconClass = 'file-icon-excel';
+                                                                            $biIcon = 'bi-file-earmark-excel';
+                                                                        }
+                                                                        $shortCode = $file->short_code;
+                                                                        $shortLinkUrl = url('/s/' . $shortCode);
+                                                                    @endphp
+                                                                    <tr>
+                                                                        <td class="text-center fw-semibold text-muted">{{ $sfidx + 1 }}</td>
+                                                                        <td>
+                                                                            <div class="d-flex align-items-center">
+                                                                                <div class="file-type-icon {{ $iconClass }}">
+                                                                                    <i class="bi {{ $biIcon }}"></i>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <a href="{{ route('dakung-prodi.preview', $file->id) }}" target="_blank" class="fw-bold text-dark text-decoration-none text-hover-primary mb-0 d-inline-block" style="font-size: 0.95rem;" title="Klik untuk membuka file">
+                                                                                        {{ $file->name }} <i class="bi bi-box-arrow-up-right ms-1 text-muted" style="font-size: 0.75rem;"></i>
+                                                                                    </a>
+                                                                                    @if($file->original_name && $file->original_name !== $file->name)
+                                                                                        <div class="text-muted extra-small" style="font-size: 0.775rem;">
+                                                                                            <i class="bi bi-paperclip me-1"></i>{{ $file->original_name }}
+                                                                                        </div>
+                                                                                    @endif
+                                                                                </div>
+                                                                            </div>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <a href="{{ route('dakung-prodi.preview', $file->id) }}" target="_blank" class="btn-table-action btn-table-preview" title="Buka / Preview File">
+                                                                                <i class="bi bi-eye-fill"></i> Buka File
+                                                                            </a>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <a href="{{ route('dakung-prodi.download', $file->id) }}" class="btn-table-action btn-table-download" title="Download File">
+                                                                                <i class="bi bi-cloud-arrow-down-fill"></i> Unduh
+                                                                            </a>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <div class="d-flex align-items-center justify-content-center gap-1">
+                                                                                <a href="{{ $shortLinkUrl }}" target="_blank" class="shortlink-pill" title="Buka Dokumen (Short Link): {{ $shortLinkUrl }}">
+                                                                                    <i class="bi bi-link-45deg"></i>
+                                                                                    <span>/s/{{ $shortCode }}</span>
+                                                                                </a>
+                                                                                <button type="button" class="btn-table-action btn-table-copy btn-copy-link" data-link="{{ $shortLinkUrl }}" title="Salin Short Link ({{ $shortLinkUrl }})">
+                                                                                    <i class="bi bi-clipboard"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                @endforeach
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                @endif
                                             @else
                                                 <div class="text-center py-4 bg-light rounded-3">
                                                     <i class="bi bi-folder2-open text-muted" style="font-size: 2rem;"></i>
@@ -597,6 +835,53 @@
                     });
                 });
             });
+
+            // Script for copy folder path / share link feedback
+            const copyFolderButtons = document.querySelectorAll('.btn-copy-folder');
+            copyFolderButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const path = this.getAttribute('data-path');
+                    if (!path) return;
+                    navigator.clipboard.writeText(path).then(() => {
+                        const originalHtml = this.innerHTML;
+                        this.innerHTML = '<i class="bi bi-check2 me-1"></i> Tersalin!';
+                        const isPrimary = this.classList.contains('btn-primary');
+                        this.classList.remove('btn-light', 'btn-primary');
+                        this.classList.add('btn-success', 'text-white');
+
+                        setTimeout(() => {
+                            this.innerHTML = originalHtml;
+                            this.classList.remove('btn-success', 'text-white');
+                            if (isPrimary) {
+                                this.classList.add('btn-primary');
+                            } else {
+                                this.classList.add('btn-light');
+                            }
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy folder link: ', err);
+                    });
+                });
+            });
+
+            // Auto-expand accordion if URL contains hash or category parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryParam = urlParams.get('category');
+            const hash = window.location.hash;
+
+            let targetCollapse = null;
+            if (categoryParam) {
+                targetCollapse = document.getElementById('collapseSabto' + categoryParam);
+            } else if (hash && hash.startsWith('#collapseSabto')) {
+                targetCollapse = document.querySelector(hash);
+            }
+
+            if (targetCollapse) {
+                const bsCollapse = new bootstrap.Collapse(targetCollapse, { toggle: true });
+                setTimeout(() => {
+                    targetCollapse.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 300);
+            }
         });
     </script>
 @endpush

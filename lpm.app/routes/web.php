@@ -63,6 +63,8 @@ use App\Http\Controllers\Admin\SkorAkreditasiController as AdminSkorAkreditasiCo
 use App\Http\Controllers\SkorAkreditasiController;
 use App\Http\Controllers\Admin\SkPendirianProdiController;
 use App\Http\Controllers\Admin\DocumentDiferensiasiMisiController;
+use App\Http\Controllers\AiPpdController;
+use App\Http\Controllers\Admin\AiPpdController as AdminAiPpdController;
 
 
 /*
@@ -102,9 +104,10 @@ Route::prefix('accreditation')->group(function () {
 });
 
 Route::prefix('dakung-prodi')->group(function () {
+    Route::get('/folder/{category}', [\App\Http\Controllers\DakungProdiController::class, 'folder'])->name('dakung-prodi.folder');
     Route::get('/download/{file}', [\App\Http\Controllers\DakungProdiController::class, 'download'])->name('dakung-prodi.download');
     Route::get('/preview/{file}', [\App\Http\Controllers\DakungProdiController::class, 'preview'])->name('dakung-prodi.preview');
-      Route::get('/s/{code}', [HomeAccreditationController::class, 'shortLink'])->name('dakung-prodi.shortlink.alt');
+    Route::get('/s/{code}', [HomeAccreditationController::class, 'shortLink'])->name('dakung-prodi.shortlink.alt');
 });
 Route::get('/s/{code}', [HomeAccreditationController::class, 'shortLink'])->name('dakung-prodi.shortlink');
 Route::prefix('activity')->group(function () {
@@ -713,6 +716,21 @@ Route::prefix('operasi')->group(function () {
         Route::post('/{id}/edit', [KalenderController::class, 'edit'])->name('operasi.kalender.edit');
         Route::delete('/{id}/hapus', [KalenderController::class, 'hapus'])->name('operasi.kalender.hapus');
     });
+});
+
+// AI-PPD: Dashboard Asesmen Cerdas CPL PAI (Fuzzy C-Means)
+Route::get('/ai-ppd', [AiPpdController::class, 'index'])->name('ai-ppd.index');
+Route::get('/ai-ppd/data', [AiPpdController::class, 'data'])->name('ai-ppd.data');
+
+// AI-PPD: Dashboard Pengelola (tanpa login admin)
+Route::prefix('admin/ai-ppd')->group(function () {
+    Route::get('/', [AdminAiPpdController::class, 'index'])->name('admin.ai-ppd.index');
+    Route::post('/settings', [AdminAiPpdController::class, 'updateSettings'])->name('admin.ai-ppd.settings');
+    Route::post('/recommendations', [AdminAiPpdController::class, 'updateRecommendations'])->name('admin.ai-ppd.recommendations');
+    Route::post('/student/save', [AdminAiPpdController::class, 'saveStudent'])->name('admin.ai-ppd.student.save');
+    Route::delete('/student/delete', [AdminAiPpdController::class, 'deleteStudent'])->name('admin.ai-ppd.student.delete');
+    Route::post('/upload', [AdminAiPpdController::class, 'uploadFiles'])->name('admin.ai-ppd.upload');
+    Route::post('/reset', [AdminAiPpdController::class, 'resetData'])->name('admin.ai-ppd.reset');
 });
 
 // Testing routes

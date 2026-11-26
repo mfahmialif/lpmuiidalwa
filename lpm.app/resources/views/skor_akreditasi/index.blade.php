@@ -11,7 +11,6 @@
                     <h1 class="heading text-48 fw-bold mb-3">Skor Akreditasi</h1>
                     <p class="text text-18 text-muted">Data Akreditasi Program Studi UII Dalwa</p>
                 </div>
-
                 <!-- Akreditasi Institusi -->
                 @if (isset($akreditasiKampus) && $akreditasiKampus->count() > 0)
                 <div class="card border-0 shadow-sm radius18 mb-5" data-aos="fade-up">

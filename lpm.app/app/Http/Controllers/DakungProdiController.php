@@ -3,12 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\DakungProdiFile;
+use App\Models\DakungProdiCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DakungProdiController extends Controller
 {
+    /**
+     * Display dedicated folder view showing all files inside this category.
+     */
+    public function folder(DakungProdiCategory $category)
+    {
+        $category->loadMissing(['accreditation.prodi', 'files']);
+        $accreditation = $category->accreditation;
+
+        return view('accreditation.detail.folder', compact('category', 'accreditation'));
+    }
     private function resolveFilePath($relativePath)
     {
         if (!$relativePath) {

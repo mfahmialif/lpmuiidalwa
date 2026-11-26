@@ -18,4 +18,14 @@ class DakungProdiCategory extends Model
     {
         return $this->hasMany(DakungProdiFile::class, 'dakung_prodi_category_id')->orderBy('created_at', 'desc');
     }
+
+    public function getShortCodeAttribute()
+    {
+        return 'f' . $this->id;
+    }
+
+    public function getShortUrlAttribute()
+    {
+        return url('/s/' . $this->short_code);
+    }
 }

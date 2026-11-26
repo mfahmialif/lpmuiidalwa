@@ -11,7 +11,8 @@ class DakungProdiFile extends Model
 
     private const MASK = 0x5B3C8; // 373704
     private const OFFSET = 100000;
-    private const CHARS = '7wKyN2xVbT4mQpRsZ9fGcLjKhFdCe1u3t5i6o8gAaBDEHIJLMOPRUWXY'; // 57 chars
+    // Fixed: replaced duplicate chars (old: K@23->n, L@47->v, R@51->q) to make all 56 chars unique
+    private const CHARS = '7wKyN2xVbT4mQpRsZ9fGcLjnhFdCe1u3t5i6o8gAaBDEHIJvMOPqUWXY';
 
     public function category()
     {
@@ -35,14 +36,74 @@ class DakungProdiFile extends Model
 
     /**
      * Decode the short code back to file ID.
+     * Returns the first valid candidate. For DB-verified lookups,
+     * use decodeCodeCandidates() instead.
      */
     public static function decodeCode(string $code): ?int
     {
-        $base = strlen(self::CHARS);
+        $candidates = self::decodeCodeCandidates($code);
+        return $candidates[0] ?? null;
+    }
+
+    /**
+     * Decode the short code to ALL possible file IDs.
+     * Legacy codes with K/R/L may decode to multiple candidate IDs
+     * because the old CHARS had duplicate characters at those positions.
+     *
+     * @return int[] Array of candidate IDs (may be empty)
+     */
+    public static function decodeCodeCandidates(string $code): array
+    {
+        $candidates = [];
+
+        // 1. Try direct decode with current (unique) CHARS
+        $id = self::decodeChars($code, self::CHARS);
+        if ($id !== null) {
+            $candidates[] = $id;
+        }
+
+        // 2. Fallback: legacy codes may contain K/R/L that were encoded
+        //    using the duplicate positions (old pos 23=K, 47=L, 51=R).
+        //    In the fixed CHARS those positions are now n/v/q.
+        $dupMap = ['K' => 'n', 'R' => 'q', 'L' => 'v'];
+        $ambiguousPositions = [];
+        for ($i = 0; $i < strlen($code); $i++) {
+            if (isset($dupMap[$code[$i]])) {
+                $ambiguousPositions[] = $i;
+            }
+        }
+
+        if (!empty($ambiguousPositions)) {
+            // Try all 2^n combinations of replacements
+            $combos = 1 << count($ambiguousPositions);
+            for ($c = 1; $c < $combos; $c++) { // Start at 1, combo 0 was tried above
+                $variant = $code;
+                for ($a = 0; $a < count($ambiguousPositions); $a++) {
+                    if (($c >> $a) & 1) {
+                        $pos = $ambiguousPositions[$a];
+                        $variant[$pos] = $dupMap[$code[$pos]];
+                    }
+                }
+                $id = self::decodeChars($variant, self::CHARS);
+                if ($id !== null && !in_array($id, $candidates)) {
+                    $candidates[] = $id;
+                }
+            }
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * Core decode helper using a specific character set.
+     */
+    private static function decodeChars(string $code, string $chars): ?int
+    {
+        $base = strlen($chars);
         $num = 0;
         $len = strlen($code);
         for ($i = 0; $i < $len; $i++) {
-            $pos = strpos(self::CHARS, $code[$i]);
+            $pos = strpos($chars, $code[$i]);
             if ($pos === false) {
                 return null;
             }
@@ -79,6 +140,7 @@ class DakungProdiFile extends Model
 
     /**
      * Find DakungProdiFile model by code (supports new cipher, legacy code, and numeric ID).
+     * Tries ALL candidate IDs from brute-force decode to handle legacy K/R/L ambiguity.
      */
     public static function findByCode(?string $code): ?self
     {
@@ -94,10 +156,10 @@ class DakungProdiFile extends Model
             }
         }
 
-        // 2. Decode with Base-57 cipher
-        $id = self::decodeCode($code);
-        if ($id) {
-            $file = self::find($id);
+        // 2. Decode with Base-56 cipher — try ALL candidates against DB
+        $candidates = self::decodeCodeCandidates($code);
+        foreach ($candidates as $candidateId) {
+            $file = self::find($candidateId);
             if ($file) {
                 return $file;
             }
@@ -225,6 +287,8 @@ class DakungProdiFile extends Model
 
     /**
      * Find any document (Dakung or Institution Document) by code.
+     * Supports new composite codes, legacy composite codes (e.g. jQ6FU),
+     * and DakungProdiFile direct codes.
      */
     public static function findDocumentByCode(?string $code): ?array
     {
@@ -232,7 +296,7 @@ class DakungProdiFile extends Model
             return null;
         }
 
-        // 1. Try decode as composite document code
+        // 1. Try decode as new composite document code (DOC_CHARS / DOC_MASK)
         $decoded = self::decodeDocumentCode($code);
         if ($decoded) {
             $class = self::getModelClassByType($decoded['type']);
@@ -243,7 +307,7 @@ class DakungProdiFile extends Model
                         'type' => $decoded['type'],
                         'model' => $item,
                         'path' => $item->path ?? null,
-                        'original_name' => $item->original_name ?? $item->nama ?? 'document.pdf',
+                        'original_name' => $item->original_name ?? $item->nama ?? $item->name ?? 'document.pdf',
                         'gdrive_file_id' => $item->gdrive_file_id ?? null,
                         'upload_status' => $item->upload_status ?? null,
                     ];
@@ -251,7 +315,30 @@ class DakungProdiFile extends Model
             }
         }
 
-        // 2. Fallback to legacy dakung file lookup
+        // 2. Try decode as legacy composite document code (encoded via MASK/OFFSET on CHARS/OLD_CHARS, e.g. 'jQ6FU')
+        $candidates = self::decodeCodeCandidates($code);
+        foreach ($candidates as $cand) {
+            $type = ($cand >> 24) & 0x7F;
+            $id = $cand & 0xFFFFFF;
+            if ($type > 0 && $id > 0) {
+                $class = self::getModelClassByType($type);
+                if ($class) {
+                    $item = $class::find($id);
+                    if ($item) {
+                        return [
+                            'type' => $type,
+                            'model' => $item,
+                            'path' => $item->path ?? null,
+                            'original_name' => $item->original_name ?? $item->nama ?? $item->name ?? 'document.pdf',
+                            'gdrive_file_id' => $item->gdrive_file_id ?? null,
+                            'upload_status' => $item->upload_status ?? null,
+                        ];
+                    }
+                }
+            }
+        }
+
+        // 3. Fallback to legacy dakung file lookup (direct ID, base56 cipher, or base36 Knuth hash)
         $file = self::findByCode($code);
         if ($file) {
             return [

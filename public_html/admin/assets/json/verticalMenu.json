@@ -54,6 +54,13 @@
             "role": "admin"
         },
         {
+            "name": "AI-PPD CPL PAI",
+            "url": "/admin/ai-ppd",
+            "icon": "menu-icon tf-icons ti ti-chart-dots",
+            "slug": "admin.ai-ppd.",
+            "role": "admin,lpm"
+        },
+        {
             "menuHeader": "News",
             "role": "admin"
         },

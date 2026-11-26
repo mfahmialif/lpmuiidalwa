@@ -35,6 +35,11 @@ class UploadDakungToGDriveJob implements ShouldQueue
      */
     public function handle()
     {
+        // Jika Google Drive belum dikonfigurasi, lewati tanpa error
+        if (empty(env('GOOGLE_DRIVE_CLIENT_ID')) || empty(env('GOOGLE_DRIVE_REFRESH_TOKEN'))) {
+            return;
+        }
+
         $dakungFile = DakungProdiFile::with('category.accreditation.prodi')->find($this->fileId);
         
         if (!$dakungFile) {
@@ -45,16 +50,20 @@ class UploadDakungToGDriveJob implements ShouldQueue
             // Path lokal sementara
             $localPath = $dakungFile->path;
             
-            // Format: DAKUNG WEBSITE LPM / Nama Akreditasi / Instrumen / Nama File
+            // Format: DAKUNG WEBSITE LPM / Nama Prodi / Kategori (LED/LKPS) / Nama Butir / Nama File
             // Note: Since we set folderId in filesystems.php to point to DAKUNG WEBSITE LPM,
             // the root of 'google' disk is already inside DAKUNG WEBSITE LPM.
-            $accreditationName = $dakungFile->category->accreditation->name . ' - ' . $dakungFile->category->accreditation->prodi->nama . ' (' . $dakungFile->category->accreditation->year . ')';
-            $instrumentName = $dakungFile->category->name;
+            $prodiName = $dakungFile->category->accreditation->prodi->nama 
+                ?? $dakungFile->category->accreditation->name 
+                ?? 'Umum';
+            $categoryName = $dakungFile->category->kategori ?: 'Lainnya';
+            $butirName = $dakungFile->category->name ?: 'Butir';
             $fileName = $dakungFile->original_name;
 
             // Remove invalid characters from names to avoid errors
-            $accreditationName = preg_replace('/[<>:"\/\\\\|?*]/', '_', $accreditationName);
-            $instrumentName = preg_replace('/[<>:"\/\\\\|?*]/', '_', $instrumentName);
+            $prodiName = trim(preg_replace('/[<>:"\/\\\\|?*]/', '_', $prodiName));
+            $categoryName = trim(preg_replace('/[<>:"\/\\\\|?*]/', '_', $categoryName));
+            $butirName = trim(preg_replace('/[<>:"\/\\\\|?*]/', '_', $butirName));
 
             $possiblePaths = [
                 base_path('../public_html/' . $localPath),
@@ -71,13 +80,23 @@ class UploadDakungToGDriveJob implements ShouldQueue
             if ($fullPath && file_exists($fullPath)) {
                 $mimeType = mime_content_type($fullPath);
                 
+                // Ekstrak hierarki folder dari path: documents/dakung-prodi/{prodi}/{kategori}/{butir}/[subfolder]/...
+                $cleanPath = ltrim(str_replace('\\', '/', $localPath), '/');
+                $pathSegments = explode('/', $cleanPath);
+                
+                if (count($pathSegments) > 4 && $pathSegments[0] === 'documents' && $pathSegments[1] === 'dakung-prodi') {
+                    $folderHierarchy = array_slice($pathSegments, 2, count($pathSegments) - 3);
+                } else {
+                    $folderHierarchy = [$prodiName, $categoryName, $butirName];
+                }
+
                 // Gunakan Service GoogleDriveService
                 $gdriveService = new GoogleDriveService();
                 $gdriveFileId = $gdriveService->uploadFileNestedFromPath(
                     $fullPath,
                     $fileName,
                     $mimeType,
-                    [$accreditationName, $instrumentName] // Folders
+                    $folderHierarchy
                 );
 
                 // Update database
@@ -96,7 +115,7 @@ class UploadDakungToGDriveJob implements ShouldQueue
                 $dakungFile->save();
             }
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error("Failed to upload Dakung file to GDrive: " . $e->getMessage());
             $dakungFile->upload_status = 'failed';
             $dakungFile->save();

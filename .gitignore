@@ -1,0 +1,26 @@
+# Environment & local credentials
+.env
+.env.backup
+.env.production
+
+# Dependency directories
+/lpm.app/vendor/
+/lpm.app/node_modules/
+npm-debug.log
+yarn-error.log
+
+# Uploaded documents & storage
+/public_html/documents/
+/lpm.app/storage/app/temp_*
+/lpm.app/storage/app/public/
+/lpm.app/storage/logs/*.log
+/lpm.app/storage/framework/cache/*
+/lpm.app/storage/framework/sessions/*
+/lpm.app/storage/framework/views/*
+!/lpm.app/storage/framework/cache/.gitignore
+!/lpm.app/storage/framework/sessions/.gitignore
+!/lpm.app/storage/framework/views/.gitignore
+
+# System files
+.DS_Store
+Thumbs.db
